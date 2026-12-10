@@ -1,0 +1,16 @@
+{
+  "name": "devops-cicd-hola-mundo",
+  "version": "1.0.0",
+  "description": "Aplicación web Hola Mundo con CI/CD en GitHub Actions, Docker Hub y Render",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
