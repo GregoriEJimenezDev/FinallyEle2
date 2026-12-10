@@ -26,7 +26,37 @@ jobs:
       - name: Ejecutar pruebas unitarias
         run: npm test
 
-      - name: Iniciar sesión en Docker Hub
+      - name: Validar credenciales de Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "Error: los secretos DOCKERHUB_USERNAME y DOCKERHUB_TOKEN deben estar definidos y no vacíos." >&2
+            exit 1
+          fi
+          case "$DOCKERHUB_USERNAME" in
+            *[[:space:]]*)
+              echo "Error: DOCKERHUB_USERNAME contiene espacios o saltos de línea." >&2
+              exit 1
+              ;;
+          esac
+          case "$DOCKERHUB_TOKEN" in
+            *[[:space:]]*)
+              echo "Error: DOCKERHUB_TOKEN contiene espacios o saltos de línea." >&2
+              exit 1
+              ;;
+          esac
+          if printf '%s' "$DOCKERHUB_USERNAME" | grep -q '@'; then
+            echo "Error: DOCKERHUB_USERNAME debe ser tu usuario de Docker Hub, no tu correo electrónico." >&2
+            exit 1
+          fi
+          if [ "$DOCKERHUB_USERNAME" != "$(printf '%s' "$DOCKERHUB_USERNAME" | tr '[:upper:]' '[:lower:]')" ]; then
+            echo "Error: DOCKERHUB_USERNAME debe estar en minúsculas para Docker Hub y las etiquetas de imagen." >&2
+            exit 1
+          fi
+
+      - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -52,4 +82,4 @@ jobs:
             echo "Error: el secreto RENDER_DEPLOY_HOOK está vacío o no configurado." >&2
             exit 1
           fi
-          curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+          curl -f -X POST "$RENDER_DEPLOY_HOOK"
